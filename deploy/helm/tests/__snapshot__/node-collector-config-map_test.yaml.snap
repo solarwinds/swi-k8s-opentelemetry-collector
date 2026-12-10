@@ -707,6 +707,7 @@ Cluster filter should match snapshot with combined exclude filters:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -729,6 +730,7 @@ Cluster filter should match snapshot with combined exclude filters:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -940,6 +942,7 @@ Cluster filter should match snapshot with combined exclude filters:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -958,6 +961,7 @@ Cluster filter should match snapshot with combined exclude filters:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -1099,6 +1103,7 @@ Cluster filter should match snapshot with combined exclude filters:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -1109,6 +1114,7 @@ Cluster filter should match snapshot with combined exclude filters:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -1593,7 +1599,8 @@ Cluster filter should match snapshot with combined exclude filters:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -1624,10 +1631,7 @@ Cluster filter should match snapshot with combined exclude filters:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -1676,7 +1680,8 @@ Cluster filter should match snapshot with combined exclude filters:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -2645,6 +2650,7 @@ Cluster filter should match snapshot with combined include filters:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -2667,6 +2673,7 @@ Cluster filter should match snapshot with combined include filters:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -2878,6 +2885,7 @@ Cluster filter should match snapshot with combined include filters:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -2896,6 +2904,7 @@ Cluster filter should match snapshot with combined include filters:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -3037,6 +3046,7 @@ Cluster filter should match snapshot with combined include filters:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -3047,6 +3057,7 @@ Cluster filter should match snapshot with combined include filters:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -3531,7 +3542,8 @@ Cluster filter should match snapshot with combined include filters:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -3562,10 +3574,7 @@ Cluster filter should match snapshot with combined include filters:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -3614,7 +3623,8 @@ Cluster filter should match snapshot with combined include filters:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -4585,6 +4595,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -4607,6 +4618,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -4818,6 +4830,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -4836,6 +4849,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -4977,6 +4991,7 @@ Cluster filter should match snapshot with exclude_namespaces:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -4987,6 +5002,7 @@ Cluster filter should match snapshot with exclude_namespaces:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -5471,7 +5487,8 @@ Cluster filter should match snapshot with exclude_namespaces:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -5502,10 +5519,7 @@ Cluster filter should match snapshot with exclude_namespaces:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -5554,7 +5568,8 @@ Cluster filter should match snapshot with exclude_namespaces:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -6525,6 +6540,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -6547,6 +6563,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -6758,6 +6775,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -6776,6 +6794,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -6917,6 +6936,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -6927,6 +6947,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -7411,7 +7432,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -7442,10 +7464,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -7494,7 +7513,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -8463,6 +8483,7 @@ Cluster filter should match snapshot with include_namespaces:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -8485,6 +8506,7 @@ Cluster filter should match snapshot with include_namespaces:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -8696,6 +8718,7 @@ Cluster filter should match snapshot with include_namespaces:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -8714,6 +8737,7 @@ Cluster filter should match snapshot with include_namespaces:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -8855,6 +8879,7 @@ Cluster filter should match snapshot with include_namespaces:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -8865,6 +8890,7 @@ Cluster filter should match snapshot with include_namespaces:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -9349,7 +9375,8 @@ Cluster filter should match snapshot with include_namespaces:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -9380,10 +9407,7 @@ Cluster filter should match snapshot with include_namespaces:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -9432,7 +9456,8 @@ Cluster filter should match snapshot with include_namespaces:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -10403,6 +10428,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -10425,6 +10451,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -10636,6 +10663,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -10654,6 +10682,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -10795,6 +10824,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -10805,6 +10835,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -11289,7 +11320,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -11320,10 +11352,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -11372,7 +11401,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -12335,6 +12365,7 @@ Custom logs filter with new syntax:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -12357,6 +12388,7 @@ Custom logs filter with new syntax:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -12568,6 +12600,7 @@ Custom logs filter with new syntax:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -12586,6 +12619,7 @@ Custom logs filter with new syntax:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -12727,6 +12761,7 @@ Custom logs filter with new syntax:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -12737,6 +12772,7 @@ Custom logs filter with new syntax:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -13221,7 +13257,8 @@ Custom logs filter with new syntax:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -13252,10 +13289,7 @@ Custom logs filter with new syntax:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -13304,7 +13338,8 @@ Custom logs filter with new syntax:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -14269,6 +14304,7 @@ Custom logs filter with old syntax:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -14291,6 +14327,7 @@ Custom logs filter with old syntax:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -14502,6 +14539,7 @@ Custom logs filter with old syntax:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -14520,6 +14558,7 @@ Custom logs filter with old syntax:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -14661,6 +14700,7 @@ Custom logs filter with old syntax:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -14671,6 +14711,7 @@ Custom logs filter with old syntax:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -15236,7 +15277,8 @@ Custom logs filter with old syntax:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -15267,10 +15309,7 @@ Custom logs filter with old syntax:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -15319,7 +15358,8 @@ Custom logs filter with old syntax:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -16277,6 +16317,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -16299,6 +16340,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -16510,6 +16552,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -16528,6 +16571,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -16669,6 +16713,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -16679,6 +16724,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -17163,7 +17209,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/etcd:
               config:
                 config:
@@ -17186,7 +17233,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -18140,6 +18188,7 @@ Node collector config should match snapshot when fargate is enabled:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -18162,6 +18211,7 @@ Node collector config should match snapshot when fargate is enabled:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -18373,6 +18423,7 @@ Node collector config should match snapshot when fargate is enabled:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -18391,6 +18442,7 @@ Node collector config should match snapshot when fargate is enabled:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -18532,6 +18584,7 @@ Node collector config should match snapshot when fargate is enabled:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -18542,6 +18595,7 @@ Node collector config should match snapshot when fargate is enabled:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -19026,7 +19080,8 @@ Node collector config should match snapshot when fargate is enabled:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -19057,10 +19112,7 @@ Node collector config should match snapshot when fargate is enabled:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -19109,7 +19161,8 @@ Node collector config should match snapshot when fargate is enabled:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
       service:
@@ -19979,6 +20032,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -20001,6 +20055,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -20212,6 +20267,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -20230,6 +20286,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -20371,6 +20428,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -20381,6 +20439,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -20865,7 +20924,8 @@ Node collector config should match snapshot when fargate is enabled and autodisc
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/etcd:
               config:
                 config:
@@ -20888,7 +20948,8 @@ Node collector config should match snapshot when fargate is enabled and autodisc
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
       service:
@@ -21754,6 +21815,7 @@ Node collector config should match snapshot when using default values:
             include: k8s.container_fs_writes_total
             new_name: k8s.container_fs_writes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -21776,6 +21838,7 @@ Node collector config should match snapshot when using default values:
             include: k8s.container_fs_writes_bytes_total
             new_name: k8s.container_fs_writes_bytes_total__swo_temp
           - action: combine
+            aggregation_type: sum
             experimental_match_labels:
               container: \S+
               namespace: \S+
@@ -21987,6 +22050,7 @@ Node collector config should match snapshot when using default values:
             include: k8s.pod.fs.writes.rate
             new_name: k8s.pod.fs.writes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.rate__swo_temp|k8s.pod.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.iops
@@ -22005,6 +22069,7 @@ Node collector config should match snapshot when using default values:
             include: k8s.pod.fs.writes.bytes.rate
             new_name: k8s.pod.fs.writes.bytes.rate__swo_temp
           - action: combine
+            aggregation_type: sum
             include: (k8s.pod.fs.reads.bytes.rate__swo_temp|k8s.pod.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.pod.fs.throughput
@@ -22146,6 +22211,7 @@ Node collector config should match snapshot when using default values:
               label_set:
               - k8s.node.name
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.rate__swo_temp|k8s.node.fs.writes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.iops
@@ -22156,6 +22222,7 @@ Node collector config should match snapshot when using default values:
               - k8s.node.name
             submatch_case: lower
           - action: combine
+            aggregation_type: sum
             include: (k8s.node.fs.reads.bytes.rate__swo_temp|k8s.node.fs.writes.bytes.rate__swo_temp)
             match_type: regexp
             new_name: k8s.node.fs.throughput
@@ -22640,7 +22707,8 @@ Node collector config should match snapshot when using default values:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -22671,10 +22739,7 @@ Node collector config should match snapshot when using default values:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -22723,7 +22788,8 @@ Node collector config should match snapshot when using default values:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:

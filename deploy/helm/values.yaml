@@ -119,6 +119,14 @@ otel:
           # See https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/
           affinity: {}
 
+          # Drop scrape jobs from Prometheus CRDs that read a file from the collector's filesystem:
+          # bearerTokenFile, tlsConfig.caFile, tlsConfig.certFile and tlsConfig.keyFile. Without this, anyone who can
+          # create a ServiceMonitor can make the discovery collector send its ServiceAccount token to a server of their choice.
+          # Set to false only if you rely on file-based credentials (e.g. kube-rbac-proxy protected operator metrics)
+          # AND trust everyone who can create ServiceMonitors, PodMonitors, Probes or ScrapeConfigs.
+          # Needs Target Allocator image 0.152.0 or newer; older images ignore this setting without any error.
+          denyFsAccess: true
+
           # Selectors for Prometheus CRDs, default is:
           # matchExpressions: 
           #   - key: sw.ignore
@@ -319,6 +327,9 @@ otel:
       controller_manager:
         enabled: true
 
+        namespaces:
+          - kube-system
+
         label_selector:
           key: "component"
           value: "kube-controller-manager"
@@ -327,6 +338,9 @@ otel:
         port: 10257
       etcd:
         enabled: true
+
+        namespaces:
+          - kube-system
 
         scheme: "http"
         metrics_path: "/metrics"
@@ -1021,7 +1035,7 @@ swoagent:
   enabled: false
   image:
     repository: solarwinds/swo-agent
-    tag: "v3.0.38"
+    tag: "v3.0.142"
     pullPolicy: IfNotPresent
   resources:
     limits:

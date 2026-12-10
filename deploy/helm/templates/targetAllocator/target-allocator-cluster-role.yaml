@@ -9,26 +9,15 @@ metadata:
   annotations:
     {{- include "common.annotations" . | nindent 4 }}
 rules:
+  # The Target Allocator only watches these four Prometheus CRDs; it never writes to the API.
   - apiGroups:
       - monitoring.coreos.com
     resources:
-      - alertmanagers
-      - prometheuses
-      - prometheuses/finalizers
-      - alertmanagers/finalizers
       - servicemonitors
       - podmonitors
-      - prometheusrules
       - probes
       - scrapeconfigs
-    verbs:
-      - '*'
-  - apiGroups:
-      - apps
-    resources:
-      - statefulsets
-    verbs:
-      - '*'
+    verbs: ["get", "list", "watch"]
   - apiGroups: [""]
     resources:
       - namespaces
