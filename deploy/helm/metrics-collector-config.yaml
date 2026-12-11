@@ -75,6 +75,8 @@ processors:
           - set(datapoint.attributes["job_condition"], "Active") where IsMatch(metric.name, "^.*kube_job_status_active$") == true and datapoint.value_double > 0
           - set(datapoint.attributes["job_condition"], "Failed") where IsMatch(metric.name, "^.*kube_job_failed$") == true and IsMatch(datapoint.attributes["condition"], "^true$") == true and datapoint.value_double > 0
           - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name, "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"], "^true$") == true and datapoint.value_double > 0
+          # KSM v2.21+ removes `node` from init-container resource metrics; drop it on regular container resource metrics too so metrics_transform combine sees matching attribute keys (k8s_attributes adds k8s.node.name later)
+          - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$") == true
 
   {{- include "common-config.filter-remove-internal" . | nindent 2 }}
   {{- include "common-config.filter-remove-internal-post-processing" . | nindent 2 }}
@@ -92,10 +94,6 @@ processors:
         - container_.*
         - kube_node_.*
         - kube_pod_info
-        - kube_pod_container_resource_requests
-        - kube_pod_container_resource_limits
-        - kube_pod_init_container_resource_requests
-        - kube_pod_init_container_resource_limits
         - k8s.node_cpu_hourly_cost
         - k8s.node_gpu_hourly_cost
         - k8s.node_ram_hourly_cost
@@ -322,7 +320,7 @@ processors:
         new_name: k8s.pod.spec.cpu.limit
         operations:
           - action: aggregate_labels
-            label_set: [pod, namespace, k8s.node.name]
+            label_set: [pod, namespace]
             aggregation_type: sum
       - include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
         match_type: regexp
@@ -334,7 +332,7 @@ processors:
         new_name: k8s.pod.spec.memory.limit
         operations:
           - action: aggregate_labels
-            label_set: [pod, namespace, k8s.node.name]
+            label_set: [pod, namespace]
             aggregation_type: sum
       - include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
         match_type: regexp

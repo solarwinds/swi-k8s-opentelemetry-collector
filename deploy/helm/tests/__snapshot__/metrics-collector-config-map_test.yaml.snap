@@ -120,10 +120,6 @@ Cluster filter should match snapshot with combined exclude filters:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -1030,7 +1026,6 @@ Cluster filter should match snapshot with combined exclude filters:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -1045,7 +1040,6 @@ Cluster filter should match snapshot with combined exclude filters:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -1479,6 +1473,8 @@ Cluster filter should match snapshot with combined exclude filters:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -1835,10 +1831,6 @@ Cluster filter should match snapshot with combined include filters:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -2743,7 +2735,6 @@ Cluster filter should match snapshot with combined include filters:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -2758,7 +2749,6 @@ Cluster filter should match snapshot with combined include filters:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -3192,6 +3182,8 @@ Cluster filter should match snapshot with combined include filters:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -3548,10 +3540,6 @@ Cluster filter should match snapshot with exclude_namespaces:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -4457,7 +4445,6 @@ Cluster filter should match snapshot with exclude_namespaces:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -4472,7 +4459,6 @@ Cluster filter should match snapshot with exclude_namespaces:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -4906,6 +4892,8 @@ Cluster filter should match snapshot with exclude_namespaces:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -5262,10 +5250,6 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -6171,7 +6155,6 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -6186,7 +6169,6 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -6620,6 +6602,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -6976,10 +6960,6 @@ Cluster filter should match snapshot with include_namespaces:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -7884,7 +7864,6 @@ Cluster filter should match snapshot with include_namespaces:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -7899,7 +7878,6 @@ Cluster filter should match snapshot with include_namespaces:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -8333,6 +8311,8 @@ Cluster filter should match snapshot with include_namespaces:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -8689,10 +8669,6 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -9597,7 +9573,6 @@ Cluster filter should match snapshot with include_namespaces_regex:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -9612,7 +9587,6 @@ Cluster filter should match snapshot with include_namespaces_regex:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -10046,6 +10020,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -10399,10 +10375,6 @@ Metrics config should match snapshot when fargate is enabled:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -11302,7 +11274,6 @@ Metrics config should match snapshot when fargate is enabled:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -11317,7 +11288,6 @@ Metrics config should match snapshot when fargate is enabled:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -11751,6 +11721,8 @@ Metrics config should match snapshot when fargate is enabled:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -12193,10 +12165,6 @@ Metrics config should match snapshot when using Prometheus url with extra_scrape
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -13096,7 +13064,6 @@ Metrics config should match snapshot when using Prometheus url with extra_scrape
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -13111,7 +13078,6 @@ Metrics config should match snapshot when using Prometheus url with extra_scrape
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -13575,6 +13541,8 @@ Metrics config should match snapshot when using Prometheus url with extra_scrape
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -13964,10 +13932,6 @@ Metrics config should match snapshot when using default values:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -14867,7 +14831,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -14882,7 +14845,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -15316,6 +15278,8 @@ Metrics config should match snapshot when using default values:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
