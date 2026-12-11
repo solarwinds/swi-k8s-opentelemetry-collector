@@ -5,6 +5,8 @@
 - [Contribution Guidelines](#contribution-guidelines)
 - [Prerequisites](#prerequisites)
 - [Deployment](#deployment)
+- [Develop against remote cluster](#develop-against-remote-cluster)
+- [Developing in a sandbox](#developing-in-a-sandbox)
 - [Develop against remote prometheus](#develop-against-remote-prometheus)
 - [Helm Unit tests](#helm-unit-tests)
 - [Integration tests](#integration-tests)
@@ -64,6 +66,7 @@ By default it will deploy `SWO K8s Collector` with features that are enabled by 
 
 - `operator` - include certmanager, operator and all the features that are related to it (discovery_collector, CRDs)
 - `auto-instrumentation` - include OTEL Demo services and enable auto-instrumentation. It requires `operator` to be enabled
+- `php-instrumentation` - deploy the `rolldice` PHP app into the `otel-demo` namespace and enable PHP auto-instrumentation. It requires `operator` to be enabled.
 - `no-logs` - exclude log collection
 - `no-topology` - exclude network topology
 - `no-metrics` - exclude metrics collection
@@ -172,7 +175,7 @@ You may need to update relative path to `solarwinds otel collector` sources in `
 TEST_CLUSTER_NAMESPACE=my-dev-namespace
 TEST_CLUSTER_RELEASE_NAME=swi-my-dev-release
 ```
-* Make sure that you have ECR repository where image `swi-opentelemetry-collector` will be pushed
+* Make sure that you have ECR repository where image `solarwinds-otel-collector` will be pushed
 * Login to ECR repository. E.q.: `aws ecr get-login-password --region us-east-1 --profile <your AWS profile> | docker login --username AWS --password-stdin <Your ECR repository>`
 * (optionally) setup skaffold values to better target what you intent to develop. E.q.:
 ```
@@ -183,6 +186,24 @@ otel.metrics.batch.send_batch_size: 1024
 otel.metrics.batch.send_batch_max_size: 1024
 ```
 * Run `skaffold dev -p=test-cluster --default-repo=<Your ECR repository>`
+
+## Developing in a sandbox
+
+To run `skaffold dev` in a Linux sandbox (e.g. a container-based dev environment), you need:
+
+- **k3s** running under the `local` kubeContext
+- **A local registry** at `localhost:5000` configured as the Skaffold default:
+  ```shell
+  skaffold config set --global default-repo localhost:5000
+  ```
+
+Once those prerequisites are met, `skaffold dev` with no flags will automatically activate the `sandbox` profile (triggers on `kubeContext: local`). The profile enables `push: true`, disables `network_topology` (eBPF unavailable in containers), and skips the Prometheus monitoring stack.
+
+To also build the collector image locally, add `-p build-collector`:
+
+```shell
+skaffold dev -p build-collector
+```
 
 ## Develop against remote prometheus
 

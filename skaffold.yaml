@@ -34,6 +34,8 @@ deploy:
           cluster:
             name: '{{ env "CLUSTER_NAME" | default "cluster name" }}'
             uid: '{{ env "CLUSTER_NAME" | default "cluster-uid-123456789" }}'
+            filter:
+              exclude_namespaces: ['{{ env "TEST_CLUSTER_NAMESPACE" | default "test-namespace" }}-ignore']
           otel:
             endpoint: timeseries-mock-service:9082
             swi_endpoint_check: 
@@ -226,7 +228,25 @@ profiles:
                 - name: OTEL_COLLECTOR_NAME
                   value: swo-gateway.{{ env "TEST_CLUSTER_NAMESPACE" | default "test-namespace" }}.svc.cluster.local
                 - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
-                  value: cumulative
+                  value: delta
+  - name: php-instrumentation
+    patches:
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/autoinstrumentation.installDefaultCR
+        value: true
+      - op: add
+        path: /deploy/helm/releases/-
+        value:
+          name: rolldice
+          remoteChart: rolldice-helm
+          namespace: otel-demo
+          createNamespace: true
+          repo: https://jerrytfleung.github.io/rolldice-helm/
+          version: 0.1.3
+          valuesFiles:
+            - tests/deploy/rolldice/values.yaml
+          setValueTemplates:
+            'podAnnotations.instrumentation\.opentelemetry\.io/inject-php': '{{ env "TEST_CLUSTER_NAMESPACE" | default "test-namespace" }}/swo-instrumentation'
   - name: no-topology
     patches:
       - op: add
@@ -314,3 +334,53 @@ profiles:
           resourceName: timeseries-mock-service
           namespace: '{{ env "TEST_CLUSTER_NAMESPACE" | default "test-namespace" }}'
           port: 8088
+  - name: sandbox
+    activation:
+      - kubeContext: local
+    build:
+      local:
+        push: true
+        useBuildkit: true
+        concurrency: 0
+      hooks:
+        after:
+          - command:
+              - sh
+              - -c
+              - |
+                helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
+                helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts --force-update
+                helm repo add jetstack https://charts.jetstack.io --force-update
+                helm repo add aqua https://aquasecurity.github.io/helm-charts --force-update
+                helm repo update
+    deploy:
+      kubeContext: local
+    # patches augment the inline deploy override above — valid in Skaffold v4
+    patches:
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/network_topology.enabled
+        value: "false"
+      # Remove prometheus/kube-prometheus-stack — not needed in sandbox and its
+      # pre-install webhook-cert Job times out on fresh k3s clusters.
+      - op: remove
+        path: /deploy/helm/releases/2
+      - op: remove
+        path: /portForward/2
+      # Install Prometheus CRDs directly so the collector's ServiceMonitors can be applied.
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/prometheusCRDs.install
+        value: true
+  - name: tail-sampling
+    activation:
+      - env: CI=true
+    patches:
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/otel.gateway.tailSampling.enabled
+        value: true
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/otel.gateway.autoscaler.minReplicas
+        value: 2
+      # Reduce the CPU request for the gateway to make it easier to run in CI environments with limited resources.
+      - op: add
+        path: /deploy/helm/releases/1/setValueTemplates/otel.gateway.resources.requests.cpu
+        value: 100m
