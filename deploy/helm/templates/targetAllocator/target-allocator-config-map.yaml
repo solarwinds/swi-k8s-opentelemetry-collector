@@ -20,6 +20,7 @@ data:
     prometheus_cr:
       enabled: true
       scrape_interval: {{ .Values.otel.metrics.prometheus.scrape_interval }}
+      deny_fs_access_through_sms: {{ ternary true .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.denyFsAccess (kindIs "invalid" .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.denyFsAccess) }}
       service_monitor_selector: 
         {{- if .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.serviceMonitorSelector }}
 {{ toYaml .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.serviceMonitorSelector | nindent 8 }}

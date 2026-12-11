@@ -536,9 +536,6 @@ receivers:
                 metrics_path: '`"prometheus.io/path" in annotations ? annotations["prometheus.io/path"] : "/metrics"`'
                 honor_timestamps: false
                 honor_labels: true
-                authorization:
-                  type: Bearer
-                  credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
                 tls_config:
                   ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                   insecure_skip_verify: true
@@ -575,7 +572,7 @@ receivers:
 
       {{- if .Values.otel.metrics.control_plane.controller_manager.enabled }}
       prometheus/controller-manager:
-        rule: type == "pod" && labels[{{ quote $.Values.otel.metrics.control_plane.controller_manager.label_selector.key }}] == {{ quote $.Values.otel.metrics.control_plane.controller_manager.label_selector.value }}
+        rule: type == "pod" && namespace in {{ toJson (ternary (list "kube-system") $.Values.otel.metrics.control_plane.controller_manager.namespaces (kindIs "invalid" $.Values.otel.metrics.control_plane.controller_manager.namespaces)) }} && labels[{{ quote $.Values.otel.metrics.control_plane.controller_manager.label_selector.key }}] == {{ quote $.Values.otel.metrics.control_plane.controller_manager.label_selector.value }}
         config:
           config:
             scrape_configs:
@@ -603,7 +600,7 @@ receivers:
 
       {{- if and .Values.otel.metrics.control_plane.etcd.enabled (eq .Values.otel.metrics.control_plane.etcd.scrape_kind "pod") }}
       prometheus/etcd:
-        rule: type == "pod" && labels[{{ quote .Values.otel.metrics.control_plane.etcd.label_selector.key }}] == {{ quote .Values.otel.metrics.control_plane.etcd.label_selector.value }}
+        rule: type == "pod" && namespace in {{ toJson (ternary (list "kube-system") .Values.otel.metrics.control_plane.etcd.namespaces (kindIs "invalid" .Values.otel.metrics.control_plane.etcd.namespaces)) }} && labels[{{ quote .Values.otel.metrics.control_plane.etcd.label_selector.key }}] == {{ quote .Values.otel.metrics.control_plane.etcd.label_selector.value }}
         config:
           config:
             scrape_configs:

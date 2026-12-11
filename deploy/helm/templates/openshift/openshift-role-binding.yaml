@@ -21,6 +21,11 @@ subjects:
   name: {{ .Release.Name }}-kube-state-metrics
   namespace: {{ .Release.Namespace }}
 {{- end }}
+{{- if and .Values.otel.metrics.enabled .Values.otel.metrics.autodiscovery.discovery_collector.enabled }}
+- kind: ServiceAccount
+  name: {{ include "common.fullname" (tuple . "-prometheus-discovery-ta") }}
+  namespace: {{ .Release.Namespace }}
+{{- end }}
 {{- if .Values.operator.enabled }}
 - kind: ServiceAccount
   name: operator

@@ -313,6 +313,23 @@ Configuration:
               scrapeConfigSelector: {}
     ```
 
+6. File-based credentials in Prometheus CRDs are ignored by default
+
+    A ServiceMonitor, PodMonitor, Probe or ScrapeConfig can tell the discovery collector to read a file from its own filesystem, for example `bearerTokenFile` or `tlsConfig.caFile`/`certFile`/`keyFile`. Because the collector's ServiceAccount token is mounted in its filesystem, anyone who can create such an object could make the collector send that token to a server of their choice. For that reason the Target Allocator drops the scrape jobs that reference files, and logs `dropping scrape config that references arbitrary file path`.
+
+    If you rely on file-based credentials, give the endpoint the credentials in another way (a Secret reference in `authorization` or `tlsConfig`). As a last resort, and only if you trust everyone who can create these objects, turn the protection off:
+
+    ```yaml
+    otel:
+      metrics:
+        autodiscovery:
+          discovery_collector:
+            targetAllocator:
+              denyFsAccess: false
+    ```
+
+    This needs a Target Allocator image `0.152.0` or newer; older images ignore the setting.
+
 ### Logs Collection
 Disabled by default. To enabled, set `otel.logs.enabled: true`. (Before version `5.4.0` was log collection enabled by default.)
 

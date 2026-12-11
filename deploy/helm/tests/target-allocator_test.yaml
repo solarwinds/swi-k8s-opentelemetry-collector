@@ -6,6 +6,8 @@ templates:
   - targetAllocator/target-allocator-config-map.yaml
   - targetAllocator/target-allocator-cluster-role.yaml
   - targetAllocator/target-allocator-cluster-role-binding.yaml
+  - targetAllocator/target-allocator-service-account.yaml
+  - openshift/openshift-role-binding.yaml
 chart:
   appVersion: 1.0.0
   version: 1.0.0
@@ -95,6 +97,60 @@ tests:
       - matchSnapshot:
           path: spec
 
+  - it: Target Allocator deployment should use its own service account
+    template: targetAllocator/target-allocator-deployment.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: swi-k8s-opentelemet-swo-k8s-collector-prometheus-discovery-ta
+      - notExists:
+          path: spec.template.spec.imagePullSecrets
+
+  - it: Target Allocator deployment should have imagePullSecrets when set
+    template: targetAllocator/target-allocator-deployment.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+      imagePullSecrets:
+        - name: regcred
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value:
+            - name: regcred
+
+  # ServiceAccount Tests
+  - it: Target Allocator service account should be created when discovery collector is enabled
+    template: targetAllocator/target-allocator-service-account.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+    asserts:
+      - isKind:
+          of: ServiceAccount
+      - equal:
+          path: metadata.name
+          value: swi-k8s-opentelemet-swo-k8s-collector-prometheus-discovery-ta
+      - equal:
+          path: metadata.namespace
+          value: test-namespace
+
+  - it: Target Allocator service account should not be created when discovery collector is disabled
+    template: targetAllocator/target-allocator-service-account.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
   # Service Tests
   - it: Target Allocator service should be created when discovery collector is enabled
     template: targetAllocator/target-allocator-service.yaml
@@ -173,6 +229,43 @@ tests:
           path: data["targetallocator.yaml"]
           pattern: "prometheus_cr:\\s+enabled: true"
 
+  - it: Target Allocator config should deny file system access through Prometheus CRs by default
+    template: targetAllocator/target-allocator-config-map.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+    asserts:
+      - matchRegex:
+          path: data["targetallocator.yaml"]
+          pattern: "prometheus_cr:\\s+enabled: true\\s+scrape_interval: \\S+\\s+deny_fs_access_through_sms: true\\n"
+
+  - it: Target Allocator config should allow file system access when denyFsAccess is false
+    template: targetAllocator/target-allocator-config-map.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+        targetAllocator:
+          denyFsAccess: false
+    asserts:
+      - matchRegex:
+          path: data["targetallocator.yaml"]
+          pattern: "deny_fs_access_through_sms: false\\n"
+
+  - it: Target Allocator config should deny file system access when denyFsAccess is unset (helm upgrade --reuse-values)
+    template: targetAllocator/target-allocator-config-map.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+        targetAllocator:
+          denyFsAccess: null
+    asserts:
+      - matchRegex:
+          path: data["targetallocator.yaml"]
+          pattern: "deny_fs_access_through_sms: true\\n"
+
   - it: Target Allocator config should have correct collector selector
     template: targetAllocator/target-allocator-config-map.yaml
     set:
@@ -218,6 +311,39 @@ tests:
           path: rules[0].resources
           content: scrapeconfigs
 
+  # Pinned on purpose: the Target Allocator only reads. Any new permission must be a deliberate change here.
+  - it: Target Allocator cluster role should be read-only
+    template: targetAllocator/target-allocator-cluster-role.yaml
+    set:
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+    asserts:
+      - equal:
+          path: rules
+          value:
+            - apiGroups: [monitoring.coreos.com]
+              resources: [servicemonitors, podmonitors, probes, scrapeconfigs]
+              verbs: [get, list, watch]
+            - apiGroups: [""]
+              resources: [namespaces, nodes, nodes/metrics, services, endpoints, pods]
+              verbs: [get, list, watch]
+            - apiGroups: [""]
+              resources: [configmaps]
+              verbs: [get]
+            - apiGroups: [discovery.k8s.io]
+              resources: [endpointslices]
+              verbs: [get, list, watch]
+            - apiGroups: [networking.k8s.io]
+              resources: [ingresses]
+              verbs: [get, list, watch]
+            - nonResourceURLs: [/metrics]
+              verbs: [get]
+      - notExists:
+          path: rules[?(@.apiGroups[0] == "apps")]
+      - notExists:
+          path: rules[?(@.verbs[0] == "*")]
+
   # ClusterRoleBinding Tests
   - it: Target Allocator cluster role binding should be created when discovery collector is enabled
     template: targetAllocator/target-allocator-cluster-role-binding.yaml
@@ -242,9 +368,43 @@ tests:
       - matchRegex:
           path: roleRef.name
           pattern: ^swi-k8s-opentelemet.*-prometheus-discovery-ta$
-      - matchRegex:
+      - lengthEqual:
+          path: subjects
+          count: 1
+      - equal:
           path: subjects[0].name
-          pattern: ^swi-k8s-opentelemetry.*-collector$
+          value: swi-k8s-opentelemet-swo-k8s-collector-prometheus-discovery-ta
       - equal:
           path: subjects[0].namespace
           value: test-namespace
+
+  # OpenShift: keep the Target Allocator on the same SCCs it had with the shared service account
+  - it: OpenShift role binding should include the Target Allocator service account when discovery collector is enabled
+    template: openshift/openshift-role-binding.yaml
+    set:
+      openshift.enabled: true
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: true
+    asserts:
+      - contains:
+          path: subjects
+          content:
+            kind: ServiceAccount
+            name: swi-k8s-opentelemet-swo-k8s-collector-prometheus-discovery-ta
+            namespace: test-namespace
+
+  - it: OpenShift role binding should not include the Target Allocator service account when discovery collector is disabled
+    template: openshift/openshift-role-binding.yaml
+    set:
+      openshift.enabled: true
+      otel.metrics.enabled: true
+      otel.metrics.autodiscovery.discovery_collector:
+        enabled: false
+    asserts:
+      - notContains:
+          path: subjects
+          content:
+            kind: ServiceAccount
+            name: swi-k8s-opentelemet-swo-k8s-collector-prometheus-discovery-ta
+            namespace: test-namespace

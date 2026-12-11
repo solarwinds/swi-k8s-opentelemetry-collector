@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test for cleanup-discovery-collector-cr RBAC
+templates:
+  - operator/cleanup-discovery-collector-cr-rbac.yaml
+  - operator/cleanup-discovery-collector-cr.yaml
+  - cluster-role.yaml
+chart:
+  appVersion: 1.0.0
+  version: 1.0.0
+release:
+  name: swi-k8s-opentelemetry-collector
+  namespace: test-namespace
+set:
+  otel.metrics.autodiscovery.discovery_collector.enabled: true
+tests:
+  - it: Role should allow only the old discovery collector CR in the release namespace
+    template: operator/cleanup-discovery-collector-cr-rbac.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    documentIndex: 0
+    asserts:
+      - isKind:
+          of: Role
+      - equal:
+          path: metadata.namespace
+          value: test-namespace
+      - equal:
+          path: rules
+          value:
+            - apiGroups: [opentelemetry.io]
+              resources: [opentelemetrycollectors]
+              resourceNames: [swi-k8s-opentel-swo-k8s-collect-discovery]
+              verbs: [get, list, watch, delete]
+
+  - it: RoleBinding should bind the Role to the collector service account
+    template: operator/cleanup-discovery-collector-cr-rbac.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    documentIndex: 1
+    asserts:
+      - isKind:
+          of: RoleBinding
+      - equal:
+          path: roleRef
+          value:
+            apiGroup: rbac.authorization.k8s.io
+            kind: Role
+            name: swi-k8s-opentele-swo-k8s-collect-cleanup-discovery-collector-cr
+      - equal:
+          path: subjects
+          value:
+            - kind: ServiceAccount
+              name: swi-k8s-opentelemetry-collector-swo-k8s-collector
+              namespace: test-namespace
+
+  - it: cleanup job should delete the same CR name the Role allows
+    template: operator/cleanup-discovery-collector-cr.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: "kubectl delete opentelemetrycollector swi-k8s-opentel-swo-k8s-collect-discovery "
+
+  - it: should not be rendered without the OpenTelemetryCollector CRD
+    template: operator/cleanup-discovery-collector-cr-rbac.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should not be rendered when the cleanup migration is disabled
+    template: operator/cleanup-discovery-collector-cr-rbac.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    set:
+      migrations.cleanup_discovery_collector.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should not be rendered when discovery collector is disabled
+    template: operator/cleanup-discovery-collector-cr-rbac.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    set:
+      otel.metrics.autodiscovery.discovery_collector.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: base ClusterRole should not grant access to OpenTelemetryCollector CRs
+    template: cluster-role.yaml
+    capabilities:
+      apiVersions:
+        - opentelemetry.io/v1beta1
+    asserts:
+      - notExists:
+          path: rules[?(@.apiGroups[0] == "opentelemetry.io")]

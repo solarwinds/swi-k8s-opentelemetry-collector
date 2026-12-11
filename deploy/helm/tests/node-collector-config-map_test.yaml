@@ -10,6 +10,65 @@ tests:
     asserts:
       - matchSnapshot:
           path: data
+  - it: Control plane pod discovery should be restricted to the configured default namespace
+    template: node-collector-config-map.yaml
+    asserts:
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["kube-system"\] && labels\["component"\]\s*==\s*"kube-controller-manager"'
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["kube-system"\] && labels\["component"\]\s*==\s*"etcd"'
+  - it: Control plane pod discovery should use configured namespaces
+    template: node-collector-config-map.yaml
+    set:
+      otel.metrics.control_plane:
+        controller_manager:
+          namespaces:
+            - control-plane
+        etcd:
+          namespaces:
+            - etcd-system
+          scheme: https
+    asserts:
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["control-plane"\] && labels\["component"\]\s*==\s*"kube-controller-manager"'
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["etcd-system"\] && labels\["component"\]\s*==\s*"etcd"'
+  - it: Unset control plane namespaces should fall back to kube-system (helm upgrade --reuse-values)
+    template: node-collector-config-map.yaml
+    set:
+      otel.metrics.control_plane:
+        controller_manager:
+          namespaces: null
+        etcd:
+          namespaces: null
+          scheme: https
+    asserts:
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["kube-system"\] && labels\["component"\]\s*==\s*"kube-controller-manager"'
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \["kube-system"\] && labels\["component"\]\s*==\s*"etcd"'
+  - it: Empty control plane namespace lists should match no pods
+    template: node-collector-config-map.yaml
+    set:
+      otel.metrics.control_plane:
+        controller_manager:
+          namespaces: []
+        etcd:
+          namespaces: []
+          scheme: https
+    asserts:
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \[\] && labels\["component"\]\s*==\s*"kube-controller-manager"'
+      - matchRegex:
+          path: data["logs.config"]
+          pattern: 'rule: type == "pod" && namespace in \[\] && labels\["component"\]\s*==\s*"etcd"'
   - it: Node collector config should match snapshot when autodiscovery is disabled
     template: node-collector-config-map.yaml
     set:
