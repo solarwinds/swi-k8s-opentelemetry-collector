@@ -58,7 +58,7 @@ metrics_transform/copy-required-metrics:
 {{- end }}
 
 {{- if .Values.otel.metrics.autodiscovery.prometheusEndpoints.customTransformations.counterToRate }}
-cumulativetodelta/discovery:
+cumulative_to_delta/discovery:
   max_staleness: {{ include "common.maxStaleness" . }}
   include:
     metrics:
@@ -66,7 +66,7 @@ cumulativetodelta/discovery:
       - {{ . }}
 {{- end }}
     match_type: strict
-deltatorate/discovery:
+delta_to_rate/discovery:
   metrics:
 {{- range .Values.otel.metrics.autodiscovery.prometheusEndpoints.customTransformations.counterToRate }}
     - {{ . }}
@@ -106,7 +106,7 @@ metrics_transform/istio-metrics:
       action: insert
       new_name: k8s.istio_tcp_received_bytes.delta
 
-cumulativetodelta/istio-metrics:
+cumulative_to_delta/istio-metrics:
   max_staleness: {{ include "common.maxStaleness" . }}
   include:
     metrics:
@@ -124,7 +124,7 @@ cumulativetodelta/istio-metrics:
       - k8s.istio_tcp_received_bytes.delta
     match_type: strict
 
-deltatorate/istio-metrics:
+delta_to_rate/istio-metrics:
   metrics:
     - k8s.istio_request_bytes.rate
     - k8s.istio_response_bytes.rate
@@ -603,8 +603,8 @@ metrics/discovery-istio:
     - transform/istio-metrics
     - transform/istio-metric-datapoints
     - metrics_transform/istio-metrics
-    - cumulativetodelta/istio-metrics
-    - deltatorate/istio-metrics
+    - cumulative_to_delta/istio-metrics
+    - delta_to_rate/istio-metrics
     - metricsgeneration/istio-metrics
     - groupbyattrs/common-all
     - resource/all
@@ -715,8 +715,8 @@ metrics/discovery-custom:
   processors:
     - memory_limiter
 {{- if $context.Values.otel.metrics.autodiscovery.prometheusEndpoints.customTransformations.counterToRate }}
-    - cumulativetodelta/discovery
-    - deltatorate/discovery
+    - cumulative_to_delta/discovery
+    - delta_to_rate/discovery
 {{- end }}
     - groupbyattrs/common-all
     - resource/all

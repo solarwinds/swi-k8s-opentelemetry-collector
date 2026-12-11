@@ -117,10 +117,6 @@ Metrics config should match snapshot when using default values:
             - container_.*
             - kube_node_.*
             - kube_pod_info
-            - kube_pod_container_resource_requests
-            - kube_pod_container_resource_limits
-            - kube_pod_init_container_resource_requests
-            - kube_pod_init_container_resource_limits
             - k8s.node_cpu_hourly_cost
             - k8s.node_gpu_hourly_cost
             - k8s.node_ram_hourly_cost
@@ -174,7 +170,7 @@ Metrics config should match snapshot when using default values:
           send_batch_max_size: 512
           send_batch_size: 512
           timeout: 1s
-        cumulativetodelta:
+        cumulative_to_delta:
           include:
             match_type: strict
             metrics:
@@ -208,7 +204,7 @@ Metrics config should match snapshot when using default values:
             - apiserver_request_not_failed__swo_temp
             - apiserver_request_total__swo_temp
           max_staleness: 180s
-        deltatorate:
+        delta_to_rate:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -1020,7 +1016,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.cpu.limit__swo_temp|k8s.initcontainer.spec.cpu.limit__swo_temp)
@@ -1035,7 +1030,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: combine
             aggregation_type: sum
             include: (k8s.container.spec.memory.limit__swo_temp|k8s.initcontainer.spec.memory.limit__swo_temp)
@@ -1059,7 +1053,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: insert
             include: k8s.container.spec.memory.requests
             new_name: k8s.pod.spec.memory.requests
@@ -1069,7 +1062,6 @@ Metrics config should match snapshot when using default values:
               label_set:
               - pod
               - namespace
-              - k8s.node.name
           - action: insert
             experimental_match_labels:
               owner_is_controller: "true"
@@ -1471,6 +1463,8 @@ Metrics config should match snapshot when using default values:
             - set(datapoint.attributes["job_condition"], "Complete") where IsMatch(metric.name,
               "^.*kube_job_complete$") == true and IsMatch(datapoint.attributes["condition"],
               "^true$") == true and datapoint.value_double > 0
+            - delete_key(datapoint.attributes, "node") where IsMatch(metric.name, "^kube_pod_(init_)?container_resource_(requests|limits)$")
+              == true
         transform/remove_deployed_by_collector_label_if_from_different_namespace:
           error_mode: ignore
           metric_statements:
@@ -1735,8 +1729,8 @@ Metrics config should match snapshot when using default values:
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
             - attributes/attributes_namespace_status
-            - cumulativetodelta
-            - deltatorate
+            - cumulative_to_delta
+            - delta_to_rate
             - metricsgeneration/cluster
             - groupbyattrs/node
             - metrics_transform/aggregate_node_level

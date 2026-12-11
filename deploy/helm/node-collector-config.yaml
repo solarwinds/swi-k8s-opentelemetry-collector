@@ -86,14 +86,14 @@ processors:
   {{- include "common-config.filter-remove-internal-post-processing" . | nindent 2 }}
   {{- include "common-config.attributes-remove-temp" . | nindent 2 }}
 
-  cumulativetodelta/cadvisor:
+  cumulative_to_delta/cadvisor:
     max_staleness: {{ include "common.maxStaleness" . }}
     include:
       metrics:
         {{- include "common-config.cumulativetorate-cadvisor" . | nindent 8 }}
       match_type: strict
 
-  deltatorate/cadvisor:
+  delta_to_rate/cadvisor:
     metrics:
       {{- include "common-config.cumulativetorate-cadvisor" . | nindent 6}}
 
@@ -754,8 +754,8 @@ service:
         - metrics_transform/preprocessing
         - filter/remove_internal_postprocessing
         - attributes/remove_temp
-        - cumulativetodelta/cadvisor
-        - deltatorate/cadvisor
+        - cumulative_to_delta/cadvisor
+        - delta_to_rate/cadvisor
         - groupbyattrs/node
         - groupbyattrs/pod
         - groupbyattrs/all

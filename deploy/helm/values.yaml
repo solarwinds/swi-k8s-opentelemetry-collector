@@ -320,7 +320,7 @@ otel:
       # How often the metrics are scraped from Prometheus
       scrape_interval: 60s
 
-      # Maximum staleness for cumulativetodelta processor. If not specified, defaults to thrice the scrape_interval
+      # Maximum staleness for cumulative_to_delta processor. If not specified, defaults to thrice the scrape_interval
       # This determines how long state entries will live past the time they were last seen
       max_staleness: ""
 
@@ -1014,7 +1014,7 @@ autoupdate:
 
   image:
     repository: "alpine/k8s"
-    tag: "1.34.12"
+    tag: "1.34.13"
     pullPolicy: IfNotPresent
 
 # Set labels to every deployed resource
@@ -1036,8 +1036,8 @@ kube-state-metrics:
     # MCR version tags (such as v2.20.0) float to the latest Microsoft rebuild, so the build is pinned by its digest (multi-arch index).
     # Keep the tag in line with the kube-state-metrics subchart appVersion and update the digest when taking a newer rebuild:
     # curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' https://mcr.microsoft.com/v2/oss/v2/kubernetes/kube-state-metrics/manifests/<tag>
-    tag: "v2.20.0-13"
-    sha: "sha256:dca83c497a31458f720f633ef16adcbe2c0c8355b0f4254b74c556f8d38d9a31"
+    tag: "v2.21.0-1"
+    sha: "sha256:077280d04bdd3b31cbdde08f17734c4dd0a23e006a6bea9787466267ad3858c3"
 
   prometheusScrape: false
 
@@ -1357,7 +1357,7 @@ installCRDs:
   enabled: true
   image:
       repository: "alpine/k8s"
-      tag: "1.34.12"
+      tag: "1.34.13"
       pullPolicy: IfNotPresent
 
 autoinstrumentation:
@@ -1440,7 +1440,7 @@ waitJobs:
 
     image:
       repository: "alpine/k8s"
-      tag: "1.34.12"
+      tag: "1.34.13"
       pullPolicy: IfNotPresent
 
   # is valid only if `certmanager.enable=true`, otherwise is ignored
@@ -1449,7 +1449,7 @@ waitJobs:
 
     image:
       repository: "alpine/k8s"
-      tag: "1.34.12"
+      tag: "1.34.13"
       pullPolicy: IfNotPresent
   
 # If enabled, deploys OBI - OpenTelemetry eBPF Instrumentation (https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation; Apache-2.0 license) to the cluster.
@@ -1458,7 +1458,7 @@ network_topology:
 
   image:
     repository: "ghcr.io/open-telemetry/opentelemetry-ebpf-instrumentation/ebpf-instrument"
-    tag: "v1.0.0"
+    tag: "v1.0.1"
     pullPolicy: IfNotPresent
 
   resources:
