@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test for cluster-role
+templates:
+  - cluster-role.yaml
+chart:
+  appVersion: 1.0.0
+  version: 1.0.0
+release:
+  name: swi-k8s-opentelemetry-collector
+  namespace: test-namespace
+tests:
+  - it: should grant rbac rules and omit Istio virtualservices when Istio CRDs are absent
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - rbac.authorization.k8s.io
+            resources:
+              - roles
+              - rolebindings
+              - clusterroles
+              - clusterrolebindings
+            verbs:
+              - get
+              - list
+              - watch
+      - notExists:
+          path: rules[?(@.apiGroups[0] == "networking.istio.io")]
+
+  - it: should keep rbac rules intact and add Istio virtualservices as a separate rule when Istio v1 is present
+    capabilities:
+      apiVersions:
+        - networking.istio.io/v1
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - rbac.authorization.k8s.io
+            resources:
+              - roles
+              - rolebindings
+              - clusterroles
+              - clusterrolebindings
+            verbs:
+              - get
+              - list
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - networking.istio.io
+            resources:
+              - virtualservices
+            verbs:
+              - get
+              - list
+              - watch
+
+  - it: should render Istio v1alpha3 alongside FluxCD and Trivy rules cleanly
+    capabilities:
+      apiVersions:
+        - networking.istio.io/v1alpha3
+        - kustomize.toolkit.fluxcd.io/v1
+        - source.toolkit.fluxcd.io/v1
+        - aquasecurity.github.io/v1
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - rbac.authorization.k8s.io
+            resources:
+              - roles
+              - rolebindings
+              - clusterroles
+              - clusterrolebindings
+            verbs:
+              - get
+              - list
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - networking.istio.io
+            resources:
+              - virtualservices
+            verbs:
+              - get
+              - list
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - kustomize.toolkit.fluxcd.io
+            resources:
+              - kustomizations
+            verbs:
+              - get
+              - list
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - source.toolkit.fluxcd.io
+            resources:
+              - gitrepositories
+            verbs:
+              - get
+              - list
+              - watch
+      - contains:
+          path: rules
+          content:
+            apiGroups:
+              - aquasecurity.github.io
+            resources:
+              - vulnerabilityreports
+              - exposedsecretreports
+            verbs:
+              - get
+              - list
+              - watch
