@@ -174,7 +174,7 @@ Metrics config should match snapshot when using default values:
           send_batch_max_size: 512
           send_batch_size: 512
           timeout: 1s
-        cumulativetodelta:
+        cumulative_to_delta:
           include:
             match_type: strict
             metrics:
@@ -208,7 +208,7 @@ Metrics config should match snapshot when using default values:
             - apiserver_request_not_failed__swo_temp
             - apiserver_request_total__swo_temp
           max_staleness: 180s
-        deltatorate:
+        delta_to_rate:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -1735,8 +1735,8 @@ Metrics config should match snapshot when using default values:
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
             - attributes/attributes_namespace_status
-            - cumulativetodelta
-            - deltatorate
+            - cumulative_to_delta
+            - delta_to_rate
             - metricsgeneration/cluster
             - groupbyattrs/node
             - metrics_transform/aggregate_node_level

@@ -369,7 +369,7 @@ Metrics discovery config should match snapshot when Fargate is enabled:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -386,7 +386,7 @@ Metrics discovery config should match snapshot when Fargate is enabled:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -834,8 +834,8 @@ Metrics discovery config should match snapshot when Fargate is enabled:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all

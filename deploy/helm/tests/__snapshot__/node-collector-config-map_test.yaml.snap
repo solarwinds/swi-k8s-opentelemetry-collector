@@ -406,7 +406,7 @@ Cluster filter should match snapshot with combined exclude filters:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -438,7 +438,7 @@ Cluster filter should match snapshot with combined exclude filters:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -455,7 +455,7 @@ Cluster filter should match snapshot with combined exclude filters:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -484,7 +484,7 @@ Cluster filter should match snapshot with combined exclude filters:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -1843,8 +1843,8 @@ Cluster filter should match snapshot with combined exclude filters:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -1881,8 +1881,8 @@ Cluster filter should match snapshot with combined exclude filters:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -2362,7 +2362,7 @@ Cluster filter should match snapshot with combined include filters:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -2394,7 +2394,7 @@ Cluster filter should match snapshot with combined include filters:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -2411,7 +2411,7 @@ Cluster filter should match snapshot with combined include filters:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -2440,7 +2440,7 @@ Cluster filter should match snapshot with combined include filters:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -3795,8 +3795,8 @@ Cluster filter should match snapshot with combined include filters:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -3833,8 +3833,8 @@ Cluster filter should match snapshot with combined include filters:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -4314,7 +4314,7 @@ Cluster filter should match snapshot with exclude_namespaces:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -4346,7 +4346,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -4363,7 +4363,7 @@ Cluster filter should match snapshot with exclude_namespaces:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -4392,7 +4392,7 @@ Cluster filter should match snapshot with exclude_namespaces:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -5749,8 +5749,8 @@ Cluster filter should match snapshot with exclude_namespaces:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -5787,8 +5787,8 @@ Cluster filter should match snapshot with exclude_namespaces:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -6268,7 +6268,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -6300,7 +6300,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -6317,7 +6317,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -6346,7 +6346,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -7703,8 +7703,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -7741,8 +7741,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -8222,7 +8222,7 @@ Cluster filter should match snapshot with include_namespaces:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -8254,7 +8254,7 @@ Cluster filter should match snapshot with include_namespaces:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -8271,7 +8271,7 @@ Cluster filter should match snapshot with include_namespaces:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -8300,7 +8300,7 @@ Cluster filter should match snapshot with include_namespaces:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -9655,8 +9655,8 @@ Cluster filter should match snapshot with include_namespaces:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -9693,8 +9693,8 @@ Cluster filter should match snapshot with include_namespaces:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -10174,7 +10174,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -10206,7 +10206,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -10223,7 +10223,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -10252,7 +10252,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -11609,8 +11609,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -11647,8 +11647,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -12128,7 +12128,7 @@ Custom logs filter with new syntax:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -12160,7 +12160,7 @@ Custom logs filter with new syntax:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -12177,7 +12177,7 @@ Custom logs filter with new syntax:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -12206,7 +12206,7 @@ Custom logs filter with new syntax:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -13554,8 +13554,8 @@ Custom logs filter with new syntax:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -13592,8 +13592,8 @@ Custom logs filter with new syntax:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -14073,7 +14073,7 @@ Custom logs filter with old syntax:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -14105,7 +14105,7 @@ Custom logs filter with old syntax:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -14122,7 +14122,7 @@ Custom logs filter with old syntax:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -14151,7 +14151,7 @@ Custom logs filter with old syntax:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -15583,8 +15583,8 @@ Custom logs filter with old syntax:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -15621,8 +15621,8 @@ Custom logs filter with old syntax:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -16102,7 +16102,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -16134,7 +16134,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -16151,7 +16151,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -16180,7 +16180,7 @@ Node collector config should match snapshot when autodiscovery is disabled:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -17467,8 +17467,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -17505,8 +17505,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -17983,7 +17983,7 @@ Node collector config should match snapshot when fargate is enabled:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -18015,7 +18015,7 @@ Node collector config should match snapshot when fargate is enabled:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -18032,7 +18032,7 @@ Node collector config should match snapshot when fargate is enabled:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -18061,7 +18061,7 @@ Node collector config should match snapshot when fargate is enabled:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -19350,8 +19350,8 @@ Node collector config should match snapshot when fargate is enabled:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -19837,7 +19837,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -19869,7 +19869,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -19886,7 +19886,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -19915,7 +19915,7 @@ Node collector config should match snapshot when fargate is enabled and autodisc
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -21134,8 +21134,8 @@ Node collector config should match snapshot when fargate is enabled and autodisc
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -21630,7 +21630,7 @@ Node collector config should match snapshot when using default values:
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -21662,7 +21662,7 @@ Node collector config should match snapshot when using default values:
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -21679,7 +21679,7 @@ Node collector config should match snapshot when using default values:
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -21708,7 +21708,7 @@ Node collector config should match snapshot when using default values:
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -23052,8 +23052,8 @@ Node collector config should match snapshot when using default values:
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -23090,8 +23090,8 @@ Node collector config should match snapshot when using default values:
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all

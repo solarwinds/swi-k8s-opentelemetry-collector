@@ -388,7 +388,7 @@ Usage:
 {{- end -}}
 
 {{/*
-Calculate max_staleness for cumulativetodelta processor
+Calculate max_staleness for cumulative_to_delta processor
 If max_staleness is explicitly set, use it. Otherwise, default to thrice the scrape_interval
 Input should be the Values object with prometheus configuration
 Output will be a duration string like "120s", "4m", etc.

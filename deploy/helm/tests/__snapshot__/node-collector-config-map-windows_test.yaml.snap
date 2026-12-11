@@ -406,7 +406,7 @@ Node collector config for windows nodes should match snapshot when using default
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -438,7 +438,7 @@ Node collector config for windows nodes should match snapshot when using default
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -455,7 +455,7 @@ Node collector config for windows nodes should match snapshot when using default
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -484,7 +484,7 @@ Node collector config for windows nodes should match snapshot when using default
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -1795,8 +1795,8 @@ Node collector config for windows nodes should match snapshot when using default
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -1833,8 +1833,8 @@ Node collector config for windows nodes should match snapshot when using default
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all
@@ -2314,7 +2314,7 @@ Node collector config for windows nodes should match snapshot when using legacy 
           send_batch_max_size: 1024
           send_batch_size: 1024
           timeout: 1s
-        cumulativetodelta/cadvisor:
+        cumulative_to_delta/cadvisor:
           include:
             match_type: strict
             metrics:
@@ -2346,7 +2346,7 @@ Node collector config for windows nodes should match snapshot when using legacy 
             - k8s.node.network.receive_packets_dropped
             - k8s.node.network.transmit_packets_dropped
           max_staleness: 180s
-        cumulativetodelta/istio-metrics:
+        cumulative_to_delta/istio-metrics:
           include:
             match_type: strict
             metrics:
@@ -2363,7 +2363,7 @@ Node collector config for windows nodes should match snapshot when using legacy 
             - k8s.istio_tcp_sent_bytes.delta
             - k8s.istio_tcp_received_bytes.delta
           max_staleness: 180s
-        deltatorate/cadvisor:
+        delta_to_rate/cadvisor:
           metrics:
           - k8s.node.cpu.usage.seconds.rate
           - k8s.pod.cpu.usage.seconds.rate
@@ -2392,7 +2392,7 @@ Node collector config for windows nodes should match snapshot when using legacy 
           - k8s.node.network.packets_transmitted
           - k8s.node.network.receive_packets_dropped
           - k8s.node.network.transmit_packets_dropped
-        deltatorate/istio-metrics:
+        delta_to_rate/istio-metrics:
           metrics:
           - k8s.istio_request_bytes.rate
           - k8s.istio_response_bytes.rate
@@ -3791,8 +3791,8 @@ Node collector config for windows nodes should match snapshot when using legacy 
             - transform/istio-metrics
             - transform/istio-metric-datapoints
             - metrics_transform/istio-metrics
-            - cumulativetodelta/istio-metrics
-            - deltatorate/istio-metrics
+            - cumulative_to_delta/istio-metrics
+            - delta_to_rate/istio-metrics
             - metricsgeneration/istio-metrics
             - groupbyattrs/common-all
             - resource/all
@@ -3829,8 +3829,8 @@ Node collector config for windows nodes should match snapshot when using legacy 
             - metrics_transform/preprocessing
             - filter/remove_internal_postprocessing
             - attributes/remove_temp
-            - cumulativetodelta/cadvisor
-            - deltatorate/cadvisor
+            - cumulative_to_delta/cadvisor
+            - delta_to_rate/cadvisor
             - groupbyattrs/node
             - groupbyattrs/pod
             - groupbyattrs/all

@@ -607,7 +607,7 @@ processors:
         - 'metric.name == "k8s.kube_job_status_completion_time" and value_double == 0'
         - 'metric.name == "k8s.kube_job_status_start_time" and value_double == 0'
 
-  cumulativetodelta:
+  cumulative_to_delta:
     max_staleness: {{ include "common.maxStaleness" . }}
     include:
       metrics:
@@ -616,7 +616,7 @@ processors:
         - apiserver_request_total__swo_temp
       match_type: strict
 
-  deltatorate:
+  delta_to_rate:
     metrics:
       {{- include "common-config.cumulativetorate-cadvisor" . | nindent 6 }}
   
@@ -1237,8 +1237,8 @@ service:
         - filter/remove_internal_postprocessing
         - attributes/remove_temp
         - attributes/attributes_namespace_status
-        - cumulativetodelta
-        - deltatorate
+        - cumulative_to_delta
+        - delta_to_rate
         - metricsgeneration/cluster
         - groupbyattrs/node
         - metrics_transform/aggregate_node_level
