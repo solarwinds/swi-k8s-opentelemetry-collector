@@ -354,14 +354,16 @@ processors:
         new_name: k8s.pod.spec.cpu.requests
         operations:
           - action: aggregate_labels
-            label_set: [pod, namespace, k8s.node.name]
+            # Omit k8s.node.name: KSM v2.21+ drops the `node` label on init-container resource metrics; k8s_attributes adds k8s.node.name later
+            label_set: [pod, namespace]
             aggregation_type: sum
       - include: k8s.container.spec.memory.requests
         action: insert
         new_name: k8s.pod.spec.memory.requests
         operations:
           - action: aggregate_labels
-            label_set: [pod, namespace, k8s.node.name]
+            # Omit k8s.node.name: KSM v2.21+ drops the `node` label on init-container resource metrics; k8s_attributes adds k8s.node.name later
+            label_set: [pod, namespace]
             aggregation_type: sum
       - include: k8s.kube_pod_owner
         experimental_match_labels: { "owner_kind": "DaemonSet", "owner_is_controller": "true" }
