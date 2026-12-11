@@ -1036,6 +1036,9 @@
                                                 "tolerations": {
                                                     "$ref": "#/definitions/k8sTolerations"
                                                 },
+                                                "denyFsAccess": {
+                                                    "type": "boolean"
+                                                },
                                                 "serviceMonitorSelector": {
                                                     "type": "object"
                                                 },
@@ -1171,6 +1174,13 @@
                                             "type": "boolean",
                                             "description": "Enable or disable scraping of controller manager metrics."
                                         },
+                                        "namespaces": {
+                                            "type": "array",
+                                            "description": "Namespaces in which to discover controller manager pods.",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
                                         "label_selector": {
                                             "type": "object",
                                             "description": "Label selector for identifying the controller manager pod.",
@@ -1208,6 +1218,13 @@
                                         "enabled": {
                                             "type": "boolean",
                                             "description": "Enable or disable scraping of etcd metrics."
+                                        },
+                                        "namespaces": {
+                                            "type": "array",
+                                            "description": "Namespaces in which to discover etcd pods.",
+                                            "items": {
+                                                "type": "string"
+                                            }
                                         },
                                         "scheme": {
                                             "type": "string",

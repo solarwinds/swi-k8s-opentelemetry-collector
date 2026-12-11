@@ -22,8 +22,12 @@ spec:
         app: {{ include "common.fullname" (tuple . "-prometheus-discovery-ta") }}
         {{- include "common.labels" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "common.fullname" .}}
+      serviceAccountName: {{ include "common.fullname" (tuple . "-prometheus-discovery-ta") }}
       automountServiceAccountToken: false
+      {{- if .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+      {{- end }}
       {{- if .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.nodeSelector }}
       nodeSelector:
 {{ toYaml .Values.otel.metrics.autodiscovery.discovery_collector.targetAllocator.nodeSelector | indent 8 }}

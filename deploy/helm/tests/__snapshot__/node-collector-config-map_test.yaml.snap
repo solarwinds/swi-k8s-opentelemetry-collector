@@ -1638,7 +1638,8 @@ Cluster filter should match snapshot with combined exclude filters:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -1669,10 +1670,7 @@ Cluster filter should match snapshot with combined exclude filters:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -1721,7 +1719,8 @@ Cluster filter should match snapshot with combined exclude filters:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -3591,7 +3590,8 @@ Cluster filter should match snapshot with combined include filters:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -3622,10 +3622,7 @@ Cluster filter should match snapshot with combined include filters:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -3674,7 +3671,8 @@ Cluster filter should match snapshot with combined include filters:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -5546,7 +5544,8 @@ Cluster filter should match snapshot with exclude_namespaces:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -5577,10 +5576,7 @@ Cluster filter should match snapshot with exclude_namespaces:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -5629,7 +5625,8 @@ Cluster filter should match snapshot with exclude_namespaces:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -7501,7 +7498,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -7532,10 +7530,7 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -7584,7 +7579,8 @@ Cluster filter should match snapshot with exclude_namespaces_regex:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -9454,7 +9450,8 @@ Cluster filter should match snapshot with include_namespaces:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -9485,10 +9482,7 @@ Cluster filter should match snapshot with include_namespaces:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -9537,7 +9531,8 @@ Cluster filter should match snapshot with include_namespaces:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -11409,7 +11404,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -11440,10 +11436,7 @@ Cluster filter should match snapshot with include_namespaces_regex:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -11492,7 +11485,8 @@ Cluster filter should match snapshot with include_namespaces_regex:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -13356,7 +13350,8 @@ Custom logs filter with new syntax:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -13387,10 +13382,7 @@ Custom logs filter with new syntax:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -13439,7 +13431,8 @@ Custom logs filter with new syntax:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -15386,7 +15379,8 @@ Custom logs filter with old syntax:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -15417,10 +15411,7 @@ Custom logs filter with old syntax:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -15469,7 +15460,8 @@ Custom logs filter with old syntax:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -17328,7 +17320,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/etcd:
               config:
                 config:
@@ -17351,7 +17344,8 @@ Node collector config should match snapshot when autodiscovery is disabled:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
@@ -19207,7 +19201,8 @@ Node collector config should match snapshot when fargate is enabled:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -19238,10 +19233,7 @@ Node collector config should match snapshot when fargate is enabled:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -19290,7 +19282,8 @@ Node collector config should match snapshot when fargate is enabled:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
       service:
@@ -21062,7 +21055,8 @@ Node collector config should match snapshot when fargate is enabled and autodisc
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/etcd:
               config:
                 config:
@@ -21085,7 +21079,8 @@ Node collector config should match snapshot when fargate is enabled and autodisc
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
       service:
@@ -22853,7 +22848,8 @@ Node collector config should match snapshot when using default values:
                     tls_config:
                       ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                       insecure_skip_verify: true
-              rule: type == "pod" && labels["component"] == "kube-controller-manager"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "kube-controller-manager"
             prometheus/discovery/http:
               config:
                 config:
@@ -22884,10 +22880,7 @@ Node collector config should match snapshot when using default values:
               config:
                 config:
                   scrape_configs:
-                  - authorization:
-                      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-                      type: Bearer
-                    enable_http2: true
+                  - enable_http2: true
                     follow_redirects: true
                     honor_labels: true
                     honor_timestamps: false
@@ -22936,7 +22929,8 @@ Node collector config should match snapshot when using default values:
                     static_configs:
                     - targets:
                       - '`endpoint`:2379'
-              rule: type == "pod" && labels["component"] == "etcd"
+              rule: type == "pod" && namespace in ["kube-system"] && labels["component"]
+                == "etcd"
           watch_observers:
           - k8s_observer
         receiver_creator/node:
